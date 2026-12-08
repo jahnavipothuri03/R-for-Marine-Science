@@ -187,7 +187,7 @@ The dataset includes annual estimates of coral cover, together with lower and up
 
 ```{r}
 # Import the AIMS coral cover dataset
-aims_data <- read_csv(file.choose())
+aims_data <- read_csv("../data/workshop3/aims_coral_cover.csv")
 
 # Display the first six rows
 head(aims_data)
@@ -355,7 +355,7 @@ Initial inspection was undertaken to identify the available variables, assess th
 
 ```{r}
 # Import the Queensland fisheries dataset
-qfish_data <- read_csv(file.choose())
+qfish_data <- read_csv("../data/workshop3/QFISH_data.csv")
 
 # Display the first six observations
 head(qfish_data)

@@ -26,3 +26,10 @@ output/
 *scratch
 *tutor*
 *_files
+# Temporary and system files
+~$*
+desktop.ini
+
+# Archived workshop scripts
+/code/RforSci-Workshop1.R
+/code/Workshop2_Advdata_Wrangling_script.R
