@@ -1,0 +1,717 @@
+---
+title: "Workshop3.qmd- Advanced Data Wrangling and Plot Deconstruction"
+author: "Jahnavi Pothuri"
+format:
+ html:
+    toc: true
+    number-sections: true
+    code-fold: true
+editor: visual
+execute:
+  warning: false
+  message: false
+---
+
+# Estuary Data Wrangle Walk through
+
+## 1. Loading the required packages
+
+The required packages are loaded
+
+```{r}
+library(tidyverse)
+library(readxl)
+library(janitor)
+library(lubridate)
+```
+
+## 2. Importing the estuary datasets
+
+The estuary datasets include catch observations, environmental measurements, site metadata, species information and a summary table.
+
+```{r}
+# Import the original catch observations
+catch_data <- read_excel("../data/workshop2/estuary_catch_log.xlsx")
+
+# Import site metadata
+metadata <- read_csv("../data/workshop2/estuary_metadata.csv")
+
+# Import environmental measurements
+sonde_data <- read_csv("../data/workshop2/estuary_sonde_data.csv")
+
+# Import the species dictionary
+species_data <- read_csv("../data/workshop2/species_dictionary.csv")
+
+# Import the summary table from Workshop 2
+estuary_summary <- read_csv("../estuary_summary_table.csv")
+```
+
+```{r}
+# Inspect the column names of each dataset
+names(catch_data)
+names(metadata)
+names(sonde_data)
+names(species_data)
+names(estuary_summary)
+
+# Preview the first six rows of the datasets
+head(catch_data)
+head(sonde_data)
+head(estuary_summary)
+```
+
+## 3. Cleaning and preparing the estuary datasets
+
+The datasets were inspected and cleaned to ensure consistent column names, remove duplicate observations, and prepare the data for subsequent analysis.
+
+```{r}
+# Clean the column names and remove duplicate rows
+catch_clean <- catch_data %>%
+  clean_names() %>%
+  distinct()
+
+metadata_clean <- metadata %>%
+  clean_names() %>%
+  distinct()
+
+sonde_clean <- sonde_data %>%
+  clean_names() %>%
+  distinct()
+
+species_clean <- species_data %>%
+  clean_names() %>%
+  distinct()
+
+# Check the structure of the cleaned datasets
+glimpse(catch_clean)
+glimpse(metadata_clean)
+glimpse(sonde_clean)
+glimpse(species_clean)
+```
+
+## 4. Checking the missing values
+
+Missing values were assessed across the datasets to identify potential data-quality issues before analysis.
+
+```{r}
+# Count missing values in each column
+colSums(is.na(catch_clean))
+
+colSums(is.na(metadata_clean))
+
+colSums(is.na(sonde_clean))
+
+colSums(is.na(species_clean))
+```
+
+## 5. Visualising Estuary Fish Abundance
+
+The cleaned estuary summary dataset was used to visualise the mean fish abundance across estuary zones and species, giving an overview of spatial variation in fish abundance.
+
+```{r}
+# Create a plot of mean fish abundance across estuarine zones
+ggplot(estuary_summary,
+       aes(x = zone,
+           y = mean_fish_count,
+           fill = scientific_name)) +
+
+  # Create grouped bars for different species
+  geom_col(position = "dodge") +
+
+  # Add descriptive labels
+  labs(
+    title = "Mean Fish Abundance Across Estuarine Zones",
+    x = "Estuarine Zone",
+    y = "Mean Fish Count",
+    fill = "Species"
+  ) +
+
+  # Apply a clean visual theme
+  theme_minimal() +
+
+  # Adjust the plot appearance
+  theme(
+    plot.title = element_text(face = "bold", hjust = 0.5),
+    axis.text.x = element_text(size = 11),
+    legend.position = "right"
+  )
+```
+
+## Interpretation
+
+The grouped bar chart illustrates variation in mean fish abundance among estuary zones and species. Each bar represents the mean fish count for a particular species within a zone. Differences in bar height indicate variation in recorded abundance, although the magnitude and direction of these differences depend on the data.
+
+# Exercise 1: Plot Deconstruction
+
+### 1. Original Scientific Figure
+
+The figure obtained from the AIMS annual report of coral reef condition 2024-2025 presents historical changes in mean hard coral cover in the Northern Great Barrier Reef, based on the AIMS Long-Term Monitoring Program.
+
+The original visualization displays modeled mean coral cover estimates and associated 95% coral cover intervals, allowing temporal patterns and uncertainty to be examined (AIMS, 2025).
+
+![Original AIMS figure showing changes in hard coral cover in the Northern Great Barrier Reef. Source: AIMS (2025).](../figures/aims_original.png)
+
+## 2. Visual Critique of the Original Figure
+
+### 2.1 Scientific Message
+
+The original figure published by the Australian Institute of Marine Science (AIMS, 2025) illustrates long-term changes in hard coral cover in the Northern great Barrier Reef. The graph communicates how coral cover has varied over time, highlighting recovery and decline.
+
+The model estimates of mean hard coral cover alongside uncertainty intervals, the figure allows readers to examine temporal changes in reef condition. These patterns are relevant to understanding coral reef responses to environmental disturbances and the challenges associated with reef recovery.
+
+### 2.2 Limitation of the Original Visualisation
+
+**Limitation 1: Visual complexity and interpretation**
+
+The original figure presents a long time series along with uncertainty intervals. Although, this provides important scientific information, the combination of multiple graphical elements can make it diffcult for readers unfamiliar with the dataset to identify the most important changes in coral cover.
+
+**Limitation 2: Limited emphasis on recent changes**
+
+The figure presents historical coral cover across several years. While this provides valuable long-term context, recent changes may be less visually prominent because they occupy only a small portion of the horizontal axis. A redisgned visualisation could highlight recent observations while preserving the broader historical context.
+
+### 2.3 Proposed Improvements
+
+The reconstructed figure will aim to improve scientific communication by using a cleaner visual layout, clearly labelled axes, an accesible colour palette and a descriptive figure caption.
+
+The reconstruction will also aim to make temporal changes easier to interpret while retaining information about uncertainty wherever the necessary data are available.
+
+## 3. Data Acquisition and Preparation
+
+### 3.1 Data Source
+
+The coral cover dataset was obtained from the AIMS long-term monitoring program. The downloaded dataset contains modeled hard coral cover estimates for the Cooktown-Lizard Island sector of the Northern Great Barrier Reef.
+
+The dataset includes annual estimates of coral cover, together with lower and upper uncertainty bounds, allowing long-term temporal patterns to be examined.
+
+### 3.2 Importing the Daaset
+
+```{r}
+# Import the AIMS coral cover dataset
+aims_data <- read_csv(file.choose())
+
+# Display the first six rows
+head(aims_data)
+
+# Inspect the column names
+names(aims_data)
+
+# Check the dataset structure
+glimpse(aims_data)
+```
+
+### 3.3 Data Cleaning and Preparation
+
+The AIMS dataset was inspected and prepared for visulaisation using the `dplyr` package. The analysis focuses on hard coral cover in the Cooktown-Lizard Island sector of the Northern Great Barrier Reef.
+
+The variables `report_year`, `median`, `lower`, and `upper` were selected to visualise changes in modeled coral cover and the associated uncertainty intervals. Observations were arranged and the analysis was restricted to years up to 2025 to align with the historical period of the selected AIMS report.
+
+```{r}
+# Select the variables needed for the reconstruction
+aims_clean <- aims_data %>%
+  filter(
+    variable == "HC",
+    report_year <= 2025
+  ) %>%
+  select(report_year, median, lower, upper) %>%
+  drop_na(report_year, median, lower, upper) %>%
+  arrange(report_year)
+
+# Inspect the cleaned dataset
+head(aims_clean)
+
+# Check the number of observations
+nrow(aims_clean)
+
+# Check the range of years
+range(aims_clean$report_year)
+
+# Summarise the coral cover estimates
+summary(aims_clean$median)
+```
+
+## 4. Reconstruction of the Original Figure
+
+The original AIMS figure was reconstructed using `ggplot2` to provide a clearer representation of temporal changes in hard coral cover.
+
+The reconstructed visualization uses a continuous time-series line, individual annual estimates and a shaded uncertainty interval. A minimal background and accessible colors were selected to improve readability.
+
+Unlike the original regional figure, this reconstruction focuses sepcifically on the Cooktown-Lizard Island sector and therefore represents a more geographically restricted analysis.
+
+```{r}
+# Reconstruct the AIMS coral cover time series
+aims_plot <- ggplot(
+  aims_clean,
+  aes(x = report_year, y = median)
+) +
+
+  # Add the shaded uncertainty interval
+  geom_ribbon(
+    aes(ymin = lower, ymax = upper),
+    fill = "#56B4E9",
+    alpha = 0.25
+  ) +
+
+  # Add the coral cover trend line
+  geom_line(
+    colour = "#0072B2",
+    linewidth = 1.1
+  ) +
+
+  # Display individual annual estimates
+  geom_point(
+    colour = "#0072B2",
+    size = 1.8
+  ) +
+
+  # Add descriptive titles and axis labels
+  labs(
+    title = "Long-term Changes in Hard Coral Cover",
+    subtitle = "Cooktown–Lizard Island Sector, Northern Great Barrier Reef",
+    x = "Year",
+    y = "Hard coral cover (%)",
+    caption = "Source: AIMS Long-Term Monitoring Program. Shading represents the lower and upper modelled uncertainty bounds."
+  ) +
+
+  # Format the x-axis
+  scale_x_continuous(
+    breaks = seq(1985, 2025, by = 5)
+  ) +
+
+  # Apply a clean scientific theme
+  theme_minimal(base_size = 12) +
+
+  # Improve text and grid appearance
+  theme(
+    plot.title = element_text(
+      face = "bold",
+      size = 15
+    ),
+    plot.subtitle = element_text(
+      size = 11
+    ),
+    panel.grid.minor = element_blank(),
+    axis.title = element_text(
+      face = "bold"
+    ),
+    plot.caption = element_text(
+      size = 9,
+      hjust = 0
+    )
+  )
+
+# Display the reconstructed figure
+aims_plot
+```
+
+## Figure Caption
+
+**Figure 2.** temporal variation in modeled hard coral cover (%) in the Cooktown-Lizard island sector of the Northern GBR, based on data obtained from the AIMS-LTMP. The solid blue lien represents annual median estimates of hard coral cover, while individual points indicate the available annual estimates. The shaded blue shows the lower and upper uncertainty bounds supplied in the dataset. the visualisation was reconstructed using `ggplot2` to improve clarity, readability and interpretation of temporal patterns.
+
+## Results and Interpretation
+
+The reconstructed time series illustrates substantial temporal variation in hard coral cover within the Cooktown-Lizard Island sector of the Northern GBR.
+
+The dataset indicates that median hard coral cover was approximately 18.1% in 1986 and increased to approximately 25.0% in 1988, showing variability during the early monitoring period.
+
+More recently, median hard coral cover increased from approximately 12.9% in 2020 to 31.7% in 2023, before declining to approximately 20.7% in 2025.
+
+These changes highlight the dynamic nature of coral cover through time. Although environmental disturbances may contribute to coral loss and subsequent recovery patterns, the observed changes alone do not establish the causes of these fluctuations.
+
+The redesigned graph presents annual estimates and associated uncertainty bounds in clear format, allowing changes in hard coral cover to be compared more easily across the monitoring period.
+
+## 5. Conclusion
+
+This exercise demonstrated how scientific data visualisation can be improved through data preparation and application of appropriate graphical techniques in R. using coral cover data from the AIMS, a time-series visualisation was developed to examine temporal variation in hard coral cover within the Cooktown-Lizard island sector of the Northern GBR.
+
+The reconstructed figure incorporates annual estimates, uncertainty bounds, axis labels and a simplified visual layout. These features support clearer interpretation of changes in coral cover over time while retaining information.
+
+The reconstructed figure uses sector-level manta-tow data rather than the complete Northern GBR regional dataset shown in the original figure. Therefore, the new visualisation should be interpreted as a replication of the published regional figure.
+
+Overall, this exercise shows the importance of accurate data sourcing, transparent visual communication and appropriate graphical design while presenting ecological information.
+
+## References
+
+Australian Institute of Marine Science. (2025). *Annual summary report of coral reef condition 2024/25*. https://www.aims.gov.au/monitoring-great-barrier-reef/gbr-condition-summary-2024-25
+
+Australian Institute of Marine Science. (n.d.). *Long-Term Monitoring Program: Reef monitoring data*. https://www.aims.gov.au/research-topics/monitoring-and-discovery/monitoring-great-barrier-reef
+
+# Exercise 2: Queensland Fisheries Data Discovery Challenge
+
+## 1. Introduction
+
+This exercise investigates the Queensland Fisheries (QFISH) data using an independent data wrangling and visualisation workflow in Rstudio. The objective is to explore patterns in commercial fisheries catch data and communicate the findings through a scientifically appropriate graphical representation.
+
+the analysis uses publicly available fisheries information from the Queensland Government. data cleaning, ecological aggregation and visualisation will be undertaken using Rstudio and the `tidyverse` package.
+
+## 2. Data Source and Acquisition
+
+The dataset was obtained from the QFISh open-data collection. The downloaded data will be inspected to identify the available temporal, spatial and species-level variables before selecting an appropriate question for fisheries management.
+
+## 3. Data Loading and Initial Inspection
+
+The Queensland commercial fisheries dataset was imported into R for preliminary inspection and data preparation. The dataset contains information on commercial catch quantities, fishing activity, species, regions, and reporting years.
+
+Initial inspection was undertaken to identify the available variables, assess the structure of the dataset and determine whether further cleaning was required before analysis.
+
+```{r}
+# Import the Queensland fisheries dataset
+qfish_data <- read_csv(file.choose())
+
+# Display the first six observations
+head(qfish_data)
+
+# Inspect the column names
+names(qfish_data)
+
+# Examine the structure of the dataset
+glimpse(qfish_data)
+
+# Check the dimensions of the dataset
+dim(qfish_data)
+```
+
+## 4. Data Cleaning and Preparation
+
+The fisheries dataset was cleaned using the `dplyr` and `janitor` packages. Column names standardized, calender-year observations were selected to avoid mixing reporting periods, and the catch variables were converted into appropriate numerical formats.
+
+These steps prepared the dataset for examining temporal variation in commercial fisheries catch.
+
+```{r}
+# Clean and prepare the fisheries dataset
+qfish_clean <- qfish_data %>%
+  clean_names() %>%
+
+  # Retain calendar-year records only
+  filter(year_type == "Calendar") %>%
+
+  # Convert year and catch to numeric values
+  mutate(
+    year = as.numeric(year),
+    catch_t = as.numeric(catch_t)
+  ) %>%
+
+  # Remove records missing essential values
+  filter(
+    !is.na(year),
+    !is.na(catch_t)
+  ) %>%
+
+  # Arrange observations chronologically
+  arrange(year)
+
+# Inspect the cleaned dataset
+head(qfish_clean)
+
+# Check the dataset dimensions
+dim(qfish_clean)
+
+# Examine the available regions
+unique(qfish_clean$region)
+
+# Examine the available fisheries
+unique(qfish_clean$fishery)
+
+# Check the reporting years
+range(qfish_clean$year)
+```
+
+## 5. Data Quality Assessment
+
+Missing values were assessed to identify potential gaps in the commercial fisheries dataset. This step helps determine whether the selected variables are suitable for subsequent aggregation and visualisation.
+
+```{r}
+# Count missing values in each column
+colSums(is.na(qfish_clean))
+
+# Check the number of observations per year
+qfish_clean %>%
+  count(year)
+
+# Check the number of observations by region
+qfish_clean %>%
+  count(region)
+```
+
+## 6. Ecological Aggregation and research Question
+
+### 6.1 Research Question
+
+How has the reported annual commercial catch of selected species changed over time in Queensland's East Coast fishery records?
+
+### 6.2 Analytical Approach
+
+The Queensland commercial fisheries dataset, contains records classified by reporting year, geographic region, fishery and species. To investigate temporal changes in catch, the analysis will focus on calendar-year observation from the East Coast reporting region.
+
+Before aggregation, the available summary types and species categories will be inspected to avoid combining overlapping records. Annual catch will then be summarized for selected species, using catch weight in tonnes as the response variable.
+
+Reported catch is a measure of fisheries landings and should not be interpreted directly as an estimate of fish population abundance.
+
+```{r}
+# Check the available summary types
+qfish_clean %>%
+  count(summary_type, sort = TRUE)
+
+# Check fisheries represented in East Coast records
+qfish_clean %>%
+  filter(region == "East Coast") %>%
+  count(fishery, sort = TRUE)
+
+# Check species with the most records in East Coast data
+qfish_clean %>%
+  filter(region == "East Coast") %>%
+  count(species_common_name, sort = TRUE) %>%
+  print(n = 20)
+
+# Check whether species appear more than once within
+# the same year, fishery, region and summary type
+qfish_clean %>%
+  filter(region == "East Coast") %>%
+  count(
+    summary_type,
+    year,
+    fishery,
+    species_id,
+    name = "records"
+  ) %>%
+  filter(records > 1) %>%
+  arrange(desc(records)) %>%
+  print(n = 20)
+```
+
+```{r}
+# Identify species with long-term catch records
+species_overview <- qfish_clean %>%
+  filter(region == "East Coast") %>%
+  group_by(
+    summary_type,
+    fishery,
+    species_common_name
+  ) %>%
+  summarise(
+    first_year = min(year, na.rm = TRUE),
+    last_year = max(year, na.rm = TRUE),
+    years_recorded = n_distinct(year),
+    .groups = "drop"
+  ) %>%
+  arrange(desc(years_recorded))
+
+# Display the first 20 results
+species_overview %>%
+  print(n = 20)
+```
+
+```{r}
+qfish_clean %>%
+  count(summary_type, sort = TRUE)
+```
+
+```{r}
+species_overview %>%
+  print(n = 20)
+```
+
+### 6.3 Selection of Target Species
+
+Coral trout was selected for further investigation because it is a commercially important reef-associated fish group in Queensland fisheries.
+
+The analysis focuses on reported coral trout catch within the East Coast Line fishery. Annual catch will be examined to identify temporal changes in reported landings.
+
+The dataset contains records spanning multiple years, allowing an assessment of long-term catch patterns. However, changes in commercial catch should not be interpreted directly as changes in fish population abundance because catch can also be influenced by fishing effort, management regulations and reporting practices.
+
+```{r}
+# Select coral trout records from the East Coast Line fishery
+coral_trout_data <- qfish_clean %>%
+  filter(
+    region == "East Coast",
+    fishery == "Line",
+    species_common_name == "Coral trout"
+  ) %>%
+  arrange(year)
+
+# Inspect the selected records
+head(coral_trout_data)
+
+# Check the number of observations
+nrow(coral_trout_data)
+
+# Check the years represented
+range(coral_trout_data$year)
+
+# Check whether each year has one record
+coral_trout_data %>%
+  count(year)
+```
+
+### 6.4 Annual Catch Aggregation
+
+Annual coral trout catch was summarised using the `dplyr` package. Catch values were grouped by calendar year and expressed in tonnes.
+
+This aggregation provides a simplified time series for investigating changes in reported commercial landings. The analysis is restricted to the East Coast Line fishery to maintain consistent geographic and fishery coverage.
+
+```{r}
+# Summarise annual coral trout catch
+coral_trout_annual <- coral_trout_data %>%
+  group_by(year) %>%
+  summarise(
+    total_catch_t = sum(catch_t, na.rm = TRUE),
+    .groups = "drop"
+  ) %>%
+  arrange(year)
+
+# Display the annual catch table
+print(coral_trout_annual, n = Inf)
+
+# Check the structure
+glimpse(coral_trout_annual)
+
+# Summarise the annual catch values
+summary(coral_trout_annual$total_catch_t)
+```
+
+```{r}
+# Check the number of coral trout records per year
+coral_trout_data %>%
+  count(year, name = "records_per_year") %>%
+  print(n = Inf)
+
+# Check the available species identifiers
+coral_trout_data %>%
+  distinct(species_id, species_common_name)
+
+# Check annual catch for missing or negative values
+coral_trout_annual %>%
+  filter(
+    is.na(total_catch_t) |
+      total_catch_t < 0
+  )
+```
+
+```{r}
+print(coral_trout_annual, n = Inf)
+```
+
+```{r}
+coral_trout_data %>%
+  count(year, name = "records_per_year")
+```
+
+## 7. Visualization of Annual Coral Trout Catch
+
+The annual commercial catch of coral trout in the Queensland East Coast Line fishery was visualized using `ggplot2`. A time-series line graph was selected to illustrate tempporal changes in reported catch between 2007 and 2026.
+
+A minimal theme, clearly labelled axes and individual data points were incorporated to improve readability and scientific communication. the visulaisation uses catch weight in tonnes rather than fish abundance.
+
+```{r}
+# Create the coral trout annual catch time-series graph
+qfish_plot <- ggplot(
+  coral_trout_annual,
+  aes(x = year, y = total_catch_t)
+) +
+
+  # Add the line connecting annual catch observations
+  geom_line(
+    colour = "#0072B2",
+    linewidth = 1.1
+  ) +
+
+  # Add points to show individual annual observations
+  geom_point(
+    colour = "#D55E00",
+    size = 2.5
+  ) +
+
+  # Add descriptive titles and labels
+  labs(
+    title = "Annual Commercial Catch of Coral Trout",
+    subtitle = "Queensland East Coast Line Fishery (2007–2026)",
+    x = "Calendar Year",
+    y = "Reported Catch (tonnes)",
+    caption = "Source: Queensland Government fisheries data. Values represent reported commercial catch, not population abundance."
+  ) +
+
+  # Format the x-axis
+  scale_x_continuous(
+    breaks = seq(2007, 2026, by = 2)
+  ) +
+
+  # Start the y-axis at zero
+  scale_y_continuous(
+    limits = c(0, NA),
+    expand = expansion(mult = c(0, 0.05))
+  ) +
+
+  # Apply a professional theme
+  theme_minimal(base_size = 12) +
+
+  # Improve the appearance of the plot
+  theme(
+    plot.title = element_text(
+      face = "bold",
+      size = 15
+    ),
+    plot.subtitle = element_text(
+      size = 11
+    ),
+    axis.title = element_text(
+      face = "bold"
+    ),
+    panel.grid.minor = element_blank(),
+    plot.caption = element_text(
+      size = 9,
+      hjust = 0
+    )
+  )
+
+# Display the final graph
+qfish_plot
+```
+
+## Figure Caption
+
+**Figure 3.** Annual reported commercial catch of coral trout (tonnes) in the Queensland East Coast Line fishery between 2007 and 2026. The blue line connects annual catch values, while orange points represent individual calendar-year observations. The graph illustrates temporal variation in reported commercial landings, including a pronounced decline in the values recorded after 2021. These observations represent reported catch rather than direct estimates of coral trout population abundance. Source: Queensland Government fisheries data.
+
+## 8. Results and Interpretation
+
+The Queensland commercial fisheries dataset revealed substantial temporal variation in reported coral trout catch within the East Coast Line fishery between 2007 and 2026.
+
+Reported annual catch was approximately 1,029 tonnes in 2007 and increased to 1,120 tonnes in 2008, the highest value within the selected dataset. Catch subsequently fluctuated, with values of approximately 693 tonnes in 2011, 912 tonnes in 2016 and 707 tonnes in 2019.
+
+A particularly pronounced decline was observed after 2021. reported catch decreased from 529 tonnes in 2021 to 35.1 tonnes in 2022. Values remained comparatively low in records; including approximately 43.7 tonnes in 2023 and 51.2 tonnes in 2024.
+
+The substantial reduction in reported catch after 2021 required cautions interpretation. Changes in commercial catch may reflect differences in fishing effort, fisheries management, reporting procedures or data completeness, rather than changes in coral trout population abundance alone.
+
+Furthermore, the 2025 and 2026 records should be checked for completeness before drawing conclusions about the most recent catch trends.
+
+Overall, the time-series visualisation provides a useful summary of reported commercial catch patterns and identifies changes that warrant further investigation using additional fisheries information.
+
+## 9. Fisheries Management Briefing
+
+### 9.1 Key findings
+
+The analysis of Queensland commercial fisheries daat identified considerable variation in reported coral trout catch within the East Coast Line Fishery between 2007 and 2026.
+
+Reported catch was highest in 2008, at approximately 1,120 tonnes. Although, annual catch fluctuated throughout the monitoring period, a substantial reduction was evident after 2021. reported catch decreased from approximately 529 tonnes in 2021 to 35.1 tonnes in 2022, with comparatively low values recorded in subsequent years.
+
+These findings identify a notable change in the catch time series that warrants further.
+
+### 9.2 Implications for fisheries Mangement
+
+Commercial catch data provide valuable information for monitoring fishing activity and supporting fisheries management decisions. However, reported catch is influenced by several factors, including fishing effort, regulatory changes, market demand and reporting procedures.
+
+The sharp decline reported the catch after 2021 should not be interpreted as evidence of an equivalent decline in coral trout population abundance without additional investigation.
+
+For fisheries purposes, the observed trend highlights the importance of evaluating data consistency and supplementary indicators, such as fishing effort and catch per unit effort, before drawing conclusions about stock condition.
+
+## 10. Conclusion
+
+This exercise demonstrated the application of data wrangling, ecological aggregation and scientific visualisation techniques to publicly available Queensland commercial fisheries data.
+
+Using Rstudio and the `tidyverse` package, annual coral trout catch records were selected, organised and summarised to investigate temporal changes within the East Coast Line fishery.
+
+the resulting time-series graph identified substantial variation in reported catch, with a pronounced decline in recorded values after 2021. However, these patterns require cautious interpretation because commercial catch does not directly represent fish population abundance.
+
+Overall, the exercise depicts the importance of transparent data processing, appropriate graphical representation and critical interpretation when communicating fisheries information to managers and other stakeholders.
+
+## 11. References
+
+Queensland Government. (n.d.). *Queensland fisheries resource data and information* \[Data set\]. Queensland Government Open Data Portal. https://www.data.qld.gov.au/dataset/queensland-fisheries-resource-data-and-information
