@@ -302,6 +302,18 @@ aims_plot <- ggplot(
 # Display the reconstructed figure
 aims_plot
 ```
+```{r}
+ggsave(
+  filename = file.path(
+    if (basename(getwd()) == "docs") ".." else ".",
+    "figures", "aims_reconstructed.png"
+  ),
+  plot = aims_plot,
+  width = 10,
+  height = 6,
+  dpi = 300
+)
+```
 
 ## Figure Caption
 
@@ -325,7 +337,7 @@ This exercise demonstrated how scientific data visualisation can be improved thr
 
 The reconstructed figure incorporates annual estimates, uncertainty bounds, axis labels and a simplified visual layout. These features support clearer interpretation of changes in coral cover over time while retaining information.
 
-The reconstructed figure uses sector-level manta-tow data rather than the complete Northern GBR regional dataset shown in the original figure. Therefore, the new visualisation should be interpreted as a replication of the published regional figure.
+The reconstructed figure uses sector-level manta-tow data rather than the complete Northern GBR regional dataset shown in the original figure. Therefore, the new visualisation should be interpreted as a sector specific reconstruction rather than an exact replication of the published regional figure.
 
 Overall, this exercise shows the importance of accurate data sourcing, transparent visual communication and appropriate graphical design while presenting ecological information.
 
@@ -664,6 +676,18 @@ qfish_plot <- ggplot(
 
 # Display the final graph
 qfish_plot
+```
+```{r}
+ggsave(
+  filename = file.path(
+    if (basename(getwd()) == "docs") ".." else ".",
+    "figures", "QFISH_Plot.png"
+  ),
+  plot = qfish_plot,
+  width = 10,
+  height = 6,
+  dpi = 300
+)
 ```
 
 ## Figure Caption
